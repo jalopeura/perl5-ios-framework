@@ -20,13 +20,11 @@ jobs:
         shell: bash
 
     steps:
-
       - name: Download source archive
         env:
           SOURCE_URL: ${{ inputs.source_url }}
         run: |
           set -euo pipefail
-
           curl \
             --fail \
             --location \
@@ -37,10 +35,7 @@ jobs:
       - name: Extract source
         run: |
           set -euo pipefail
-
-#          mkdir -p source
           unzip -q source.zip -d .
-
           test -f build.pl
 
       - name: Display build environment
@@ -51,23 +46,19 @@ jobs:
           perl --version
 
       - name: Execute build script
-        working-directory: source
+        working-directory: .
         run: |
           set -euo pipefail
-
-          mkdir -p output/frameworks
-          mkdir -p output/objects
-          mkdir -p output/text
-
+          mkdir -p .build/ios/frameworks
+          mkdir -p .build/ios/objects
+          mkdir -p .build/ios/libs
           perl build.pl
 
       - name: Verify build output
         run: |
           set -euo pipefail
-
           echo "Generated files:"
           find .build/ios -type f -print
-
           echo "Generated frameworks:"
           find .build/ios/frameworks \
             -type d -name '*.framework' -print
@@ -78,6 +69,7 @@ jobs:
         with:
           name: frameworks
           path: .build/ios/frameworks/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7
 
@@ -87,6 +79,7 @@ jobs:
         with:
           name: objects
           path: .build/ios/objects/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7
 
@@ -96,5 +89,6 @@ jobs:
         with:
           name: text
           path: .build/ios/libs/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7

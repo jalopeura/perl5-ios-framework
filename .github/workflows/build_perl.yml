@@ -11,13 +11,14 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
-    runs-on: macos-latest
-
-    defaults:
-      run:
-        shell: bash
+    #runs-on: macos-latest
+    runs-on: macos-26-intel
 
     steps:
       - name: Download source archive
@@ -46,14 +47,25 @@ jobs:
           xcrun --find clang
           perl --version
 
+      - name: Prepare output directories
+        working-directory: .
+        run: |
+          set -euo pipefail
+          echo "Frameworks..."
+          mkdir -p .build/ios/frameworks
+          echo "Objects..."
+          mkdir -p .build/ios/objects
+          echo "Libs..."
+          mkdir -p .build/ios/libs
+          echo "...done"
+
       - name: Execute build script
         working-directory: .
         run: |
           set -euo pipefail
-          mkdir -p .build/ios/frameworks
-          mkdir -p .build/ios/objects
-          mkdir -p .build/ios/libs
+          echo "Building..."
           perl build.pl
+          echo "...done"
 
       - name: Verify build output
         run: |

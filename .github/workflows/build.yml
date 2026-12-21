@@ -1,0 +1,66 @@
+name: Remote iOS Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_url:
+        description: "HTTPS URL of source ZIP"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    #runs-on: macos-latest
+    runs-on: macos-26-intel
+
+    steps:
+      - name: Download source archive
+        env:
+          SOURCE_URL: ${{ inputs.source_url }}
+        run: |
+          set -euo pipefail
+          curl \
+            --verbose \
+            --fail \
+            --location \
+            --retry 3 \
+            --output source.zip \
+            "$SOURCE_URL"
+
+      - name: Extract source
+        run: |
+          set -euo pipefail
+          unzip -q source.zip -d .
+          test -f build.pl
+
+      - name: Display build environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun --find clang
+          perl --version
+
+      - name: Execute build script
+        working-directory: .
+        run: |
+          set -euo pipefail
+          echo "Building..."
+          perl build.pl
+          echo "...done"
+
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: objects
+          path: .
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

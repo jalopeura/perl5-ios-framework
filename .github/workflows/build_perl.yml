@@ -67,6 +67,13 @@ jobs:
           perl build.pl
           echo "...done"
 
+      - name: Audit archives and slices
+        run: |
+          bash ios/audit.sh .build | tee .build/audit.txt
+          cat .build/checksums.txt >> "$GITHUB_STEP_SUMMARY"
+          du -sh .build
+          df -h .
+
       - name: Verify build output
         run: |
           set -euo pipefail
@@ -90,7 +97,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: headers
+          name: working
           path: .build/ios/working/
           include-hidden-files: true
           if-no-files-found: warn

@@ -7,10 +7,10 @@ sdk=$3
 arch=$4
 sdkroot=$(xcrun --sdk "$sdk" --show-sdk-path)
 if [ "$sdk" = iphoneos ]; then
-  triple="$arch-apple-ios14.0"
+  triple="$arch-apple-ios18.0"
   slice=ios-arm64
 else
-  triple="$arch-apple-ios14.0-simulator"
+  triple="$arch-apple-ios18.0-simulator"
   slice=ios-arm64_x86_64-simulator
 fi
 frameworks="$work/deps/ios_system.xcframework/$slice"

@@ -86,22 +86,12 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Upload object files
+      - name: Upload working files
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: objects
-          path: .build/ios/objects/
-          include-hidden-files: true
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Upload generated .pm files
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: text
-          path: .build/ios/libs/
+          name: headers
+          path: .build/ios/working/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7

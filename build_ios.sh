@@ -9,8 +9,13 @@ fetch() {
   if [ ! -f "$path" ]; then curl -fLsS --retry 3 "$url" -o "$path"; fi
   printf '%s  %s\n' "$sum" "$path" | shasum -a 256 -c -
 }
-fetch https://www.cpan.org/src/5.0/perl-5.34.0.tar.gz "$work/perl.tar.gz" 551efc818b968b05216024fb0b727ef2ad4c100f8cb6b43fab615fa78ae5be9a
-fetch https://raw.githubusercontent.com/holzschu/a-shell/0dfdbc0aa75c58328fb2cb1e478ad92018d18c7a/Resources/Perl/Config_heavy.pl "$work/Config_heavy.pl" 0fb095eb4a234f99e525fdeb5122c4f0c16029de240f3c4a80267ff4f5ac5592
+fetch https://www.cpan.org/src/5.0/perl-5.44.0.tar.gz "$work/perl.tar.gz" 3b855066b92491cb40e86affb1ca57d1a388aa43e51b91c7806a32c2f65f96c3
+#fetch https://raw.githubusercontent.com/holzschu/a-shell/0dfdbc0aa75c58328fb2cb1e478ad92018d18c7a/Resources/Perl/Config_heavy.pl "$work/Config_heavy.pl" 0fb095eb4a234f99e525fdeb5122c4f0c16029de240f3c4a80267ff4f5ac5592
+
+# temporary placeholder until we can get a permanent version up somewhere
+cp Config_heavy.pl "$work/Config_heavy.pl"
+#fetch http://tamareth.mynetgear.com/Config_heavy.pl xxx
+
 fetch https://github.com/holzschu/ios_system/releases/download/v3.0.1/ios_system.xcframework.zip "$work/ios_system.zip" 635fc346304416f05f94a61ded08a2a5792f5072081eca7c142834326366d4d0
 mkdir -p "$work/deps"
 unzip -qo "$work/ios_system.zip" -d "$work/deps"

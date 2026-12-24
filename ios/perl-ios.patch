@@ -1,19 +1,19 @@
 --- a/perl.h
 +++ b/perl.h
-@@ -7105,6 +7105,12 @@
- */
+@@ -8000,6 +8000,12 @@
  
  START_EXTERN_C
-+
+ 
 +#ifdef PERL_IOS
 +/* mortal_getenv() must read ios_system's per-command environment. */
 +extern char *ios_getenv(const char *name);
 +#  define getenv ios_getenv
 +#endif
- 
++
+ #  include "perlstatic.h"
  #  include "inline.h"
- 
-@@ -8396,6 +8402,10 @@
+ #  include "sv_inline.h"
+@@ -9355,6 +9361,10 @@
  
  #endif /* Include guard */
  
@@ -26,26 +26,25 @@
   */
 --- a/perl.c
 +++ b/perl.c
-@@ -4575,9 +4575,16 @@
- 	   if the environment has been modified since. To avoid this
- 	   problem we treat env==NULL as meaning 'use the default'
- 	*/
+@@ -4818,8 +4818,15 @@
+            if the environment has been modified since. To avoid this
+            problem we treat env==NULL as meaning 'use the default'
+         */
 +#ifdef PERL_IOS
 +        /* ios_system owns a separate environment for each command. */
 +        if (!env)
 +            env = environmentVariables(ios_currentPid());
 +        env_is_not_environ = FALSE;
 +#else
- 	if (!env)
- 	    env = environ;
- 	env_is_not_environ = env != environ;
+         if (!env)
+             env = environ;
 +#endif
- 	if (env_is_not_environ
+         env_is_not_environ = env != environ;
+         if (env_is_not_environ
  #  ifdef USE_ITHREADS
- 	    && PL_curinterp == aTHX
 --- a/perlio.c
 +++ b/perlio.c
-@@ -1115,14 +1115,64 @@
+@@ -1547,14 +1547,64 @@
  #define PerlIO_default_top() PerlIO_default_layer(aTHX_ -1)
  #define PerlIO_default_btm() PerlIO_default_layer(aTHX_ 0)
  
@@ -110,7 +109,7 @@
      }
  }
  
-@@ -2814,6 +2864,14 @@
+@@ -3273,6 +3323,14 @@
          SETERRNO(EBADF,SS_IVCHAN);
          return -1;
      }
@@ -127,7 +126,7 @@
              code = -1;
 --- a/ext/ExtUtils-Miniperl/lib/ExtUtils/Miniperl.pm
 +++ b/ext/ExtUtils-Miniperl/lib/ExtUtils/Miniperl.pm
-@@ -136,7 +136,7 @@
+@@ -132,7 +132,7 @@
  	if (!my_perl)
  	    exit(1);
  	perl_construct(my_perl);
@@ -135,8 +134,8 @@
 +	PL_perl_destruct_level = 2;
      }
      PL_exit_flags |= PERL_EXIT_DESTRUCT_END;
-     if (!perl_parse(my_perl, xs_init, argc, argv, (char **)NULL))
-@@ -170,7 +170,7 @@
+     if (!perl_parse(my_perl, xs_init, argc, argv, (char **)NULL)) {
+@@ -172,7 +172,7 @@
  
      PERL_SYS_TERM();
  
@@ -147,7 +146,7 @@
  /* Register any extra external extensions */
 --- a/pp_sys.c
 +++ b/pp_sys.c
-@@ -4303,7 +4303,7 @@
+@@ -4618,7 +4618,7 @@
      I32 value;
  # ifdef __amigaos4__
      void * result;
@@ -156,11 +155,11 @@
      int result;
  # endif
  
-@@ -4349,7 +4349,50 @@
+@@ -4663,7 +4663,50 @@
          TAINT_PROPER("system");
      }
      PERL_FLUSHALL_FOR_CHILD;
--#if (defined(HAS_FORK) || defined(__amigaos4__)) && !defined(VMS) && !defined(OS2) || defined(PERL_MICRO)
+-#if (defined(HAS_FORK) || defined(__amigaos4__)) && !defined(VMS) && !defined(OS2)
 +#ifdef PERL_IOS
 +    {
 +        pid_t childpid;
@@ -204,31 +203,31 @@
 +    STATUS_NATIVE_CHILD_SET(value < 0 ? -1 : value << 8);
 +    SP = ORIGMARK;
 +    XPUSHi(STATUS_CURRENT);
-+#elif (defined(HAS_FORK) || defined(__amigaos4__)) && !defined(VMS) && !defined(OS2) || defined(PERL_MICRO)
++#elif (defined(HAS_FORK) || defined(__amigaos4__)) && !defined(VMS) && !defined(OS2)
      {
  #ifdef __amigaos4__
          struct UserData userdata;
 --- a/util.c
 +++ b/util.c
-@@ -2649,7 +2649,13 @@
- PerlIO *
- Perl_my_popen_list(pTHX_ const char *mode, int n, SV **args)
+@@ -2453,7 +2453,13 @@
  {
--#if (!defined(DOSISH) || defined(HAS_FORK)) && !defined(OS2) && !defined(VMS) && !defined(NETWARE) && !defined(__LIBCATAMOUNT__) && !defined(__amigaos4__)
+     PERL_ARGS_ASSERT_MY_POPEN_LIST;
+ 
+-#if (!defined(DOSISH) || defined(HAS_FORK)) && !defined(OS2) && !defined(VMS) && !defined(__LIBCATAMOUNT__) && !defined(__amigaos4__)
 +#ifdef PERL_IOS
 +    SV *command = sv_2mortal(newSVpvs(""));
 +    int i;
 +    for (i = 0; i < n; ++i)
 +        ios_perl_quote(aTHX_ command, SvPV_nolen(args[i]));
 +    return Perl_my_popen(aTHX_ SvPV_nolen(command), mode);
-+#elif (!defined(DOSISH) || defined(HAS_FORK)) && !defined(OS2) && !defined(VMS) && !defined(NETWARE) && !defined(__LIBCATAMOUNT__) && !defined(__amigaos4__)
++#elif (!defined(DOSISH) || defined(HAS_FORK)) && !defined(OS2) && !defined(VMS) && !defined(__LIBCATAMOUNT__) && !defined(__amigaos4__)
      int p[2];
      I32 This, that;
      Pid_t pid;
-@@ -2786,6 +2792,33 @@
- PerlIO *
- Perl_my_popen(pTHX_ const char *cmd, const char *mode)
+@@ -2601,6 +2607,33 @@
  {
+     PERL_ARGS_ASSERT_MY_POPEN;
+ 
 +#ifdef PERL_IOS
 +    PerlIO *f;
 +    SV *sv;
@@ -259,15 +258,15 @@
      int p[2];
      I32 This, that;
      Pid_t pid;
-@@ -2922,6 +2955,7 @@
+@@ -2735,6 +2768,7 @@
      if (did_pipes)
           PerlLIO_close(pp[0]);
      return PerlIO_fdopen(p[This], mode);
 +#endif /* PERL_IOS */
  }
- #elif defined(DJGPP)
- FILE *djgpp_popen();
-@@ -3244,9 +3278,17 @@
+ #elif defined(__LIBCATAMOUNT__)
+ PerlIO *
+@@ -3118,9 +3152,17 @@
  #endif
      close_failed = (PerlIO_close(ptr) == EOF);
      SAVE_ERRNO;
@@ -287,13 +286,13 @@
      if (close_failed) {
          RESTORE_ERRNO;
          return -1;
-@@ -5459,15 +5501,20 @@
- #        elif defined(HAS_UNSETENV)
+@@ -5411,15 +5453,20 @@
      int bsiz = 80; /* Most envvar names will be shorter than this. */
      char *buf = (char*)safesysmalloc(bsiz);
+     ENV_LOCK;
 -    while (*environ != NULL) {
--      char *e = strchr(*environ, '=');
--      int l = e ? e - *environ : (int)strlen(*environ);
+-        char *e = strchr(*environ, '=');
+-        int l = e ? e - *environ : (int)strlen(*environ);
 +    char **env;
 +#          ifdef PERL_IOS
 +    while ((env = environmentVariables(ios_currentPid())) && *env != NULL) {
@@ -302,19 +301,19 @@
 +#          endif
 +      char *e = strchr(*env, '=');
 +      int l = e ? e - *env : (int)strlen(*env);
-       if (bsiz < l + 1) {
-         (void)safesysfree(buf);
-         bsiz = l + 1; /* + 1 for the \0. */
-         buf = (char*)safesysmalloc(bsiz);
-       } 
--      memcpy(buf, *environ, l);
-+      memcpy(buf, *env, l);
-       buf[l] = '\0';
-       (void)unsetenv(buf);
+         if (bsiz < l + 1) {
+             safesysfree(buf);
+             bsiz = l + 1; /* + 1 for the \0. */
+             buf = (char*)safesysmalloc(bsiz);
+         }
+-        memcpy(buf, *environ, l);
++        memcpy(buf, *env, l);
+         buf[l] = '\0';
+         unsetenv(buf);
      }
 --- a/Makefile.SH
 +++ b/Makefile.SH
-@@ -975,7 +975,7 @@
+@@ -986,7 +986,7 @@
  
  !NO!SUBS!
  

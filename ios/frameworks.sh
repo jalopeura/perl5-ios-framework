@@ -21,6 +21,10 @@ cd "$src"
 : "${static_ext:?missing static extension list}"
 archives=()
 for ext in $static_ext; do archives+=("lib/auto/$ext/${ext##*/}.a"); done
+# some packages in ext/ are just stubs and do not generate objects
+# (I'm looking at you, PerlIO-scalar)
+actual_archives=()
+for f in "${archives[@]}"; do [[ -e "$f" ]] && actual_archives+=("$f"); done
 : <ext.libs
 for name in perl perlA perlB perlC; do
   framework="$work/frameworks/$sdk-$arch/$name.framework"
@@ -30,7 +34,7 @@ for name in perl perlA perlB perlC; do
   nice -n 15 clang -dynamiclib -undefined error -fstack-protector-strong -target "$triple" -isysroot "$sdkroot" \
     -F"$work/deps/ios_system.xcframework/$slice" -framework ios_system \
     -Wl,-install_name,"@rpath/$name.framework/$name" \
-    -o "$framework/$name" perlmain.o "${archives[@]}" libperl.a $(cat ext.libs)
+    -o "$framework/$name" perlmain.o "${actual_archives[@]}" libperl.a $(cat ext.libs)
   cat >"$framework/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

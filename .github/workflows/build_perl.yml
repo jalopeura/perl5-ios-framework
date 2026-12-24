@@ -74,31 +74,12 @@ jobs:
           du -sh .build
           df -h .
 
-      - name: Verify build output
-        run: |
-          set -euo pipefail
-          echo "Generated files:"
-          find .build/ios -type f -print
-          echo "Generated frameworks:"
-          find .build/ios/frameworks \
-            -type d -name '*.framework' -print
-
-      - name: Upload frameworks
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: frameworks
-          path: .build/ios/frameworks/
-          include-hidden-files: true
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Upload working files
+      - name: Upload build files
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: working
-          path: .build/ios/working/
+          path: .build
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7

@@ -22,17 +22,11 @@ defaults:
 
 jobs:
   build:
-    #runs-on: macos-latest
-    runs-on: [
-          macos-15-intel,
-          macos-26-intel,
-          macos-26,
-          macos-latest
-        ]
+    runs-on: macos-latest
 
     steps:
       - name: Checkout repo
-        if: ${{ inputs.source_zip == '' }}
+        if: ${{ inputs.source_url == '' }}
         uses: actions/checkout@v4
 
       - name: Download and extract source archive
@@ -83,7 +77,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Upload build files
+      - name: Upload devel files
         if: always()
         uses: actions/upload-artifact@v4
         with:

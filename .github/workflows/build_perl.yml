@@ -51,6 +51,7 @@ jobs:
           xcodebuild -version
           xcrun --find clang
           perl --version
+          echo "${{ toJSON(inputs) }}"
 
       - name: Execute build script
         working-directory: .

@@ -78,7 +78,8 @@ jobs:
             Resources/commandDictionary.plist
 
       - name: Prepare devel package
-        env: GITHUB_INPUTS: ${{ toJSON(inputs) }}
+        env:
+          GITHUB_INPUTS: ${{ toJSON(inputs) }}
         working-directory: .
         run: |
           set -euo pipefail

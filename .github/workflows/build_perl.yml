@@ -78,6 +78,7 @@ jobs:
             Resources/commandDictionary.plist
 
       - name: Prepare devel package
+        if: always()
         env:
           GITHUB_INPUTS: ${{ toJSON(inputs) }}
         working-directory: .

@@ -43,7 +43,7 @@ jobs:
             --output source.zip \
             "$SOURCE_URL"
           unzip -q source.zip -d .
-          test -f build.pl
+          test -f devel_pkg.pl
 
       - name: Display build environment
         run: |

@@ -92,12 +92,22 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Upload debug files
-        if: ${{ inputs.debug }}
+      - name: Check for extra folder
+        id: check_folder
+        run: |
+          if [ -d ".extra" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload extra files
+        #if: ${{ inputs.debug }}
+		if: ${{ steps.check_folder.outputs.exists == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: working
-          path: .build/ios/
+          path: .extra
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7

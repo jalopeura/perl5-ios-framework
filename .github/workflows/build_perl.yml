@@ -53,13 +53,8 @@ jobs:
           perl --version
           echo "${{ toJSON(inputs) }}"
 
-      - name: Execute build script
-        working-directory: .
-        run: |
-          set -euo pipefail
-          echo "Building..."
-          perl build.pl
-          echo "...done"
+      - name: Build frameworks
+        run: bash build_ios.sh
 
       - name: Audit archives and slices
         run: |
@@ -82,6 +77,13 @@ jobs:
             ios_error.h
             Resources/commandDictionary.plist
 
+      - name: Prepare devel package
+        env: GITHUB_INPUTS: ${{ toJSON(inputs) }}
+        working-directory: .
+        run: |
+          set -euo pipefail
+          perl devel_pkg.pl
+
       - name: Upload devel files
         if: always()
         uses: actions/upload-artifact@v7
@@ -92,18 +94,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Check for extra folder
-        id: check_folder
-        run: |
-          if [ -d ".extra" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Upload extra files
-        #if: ${{ inputs.debug }}
-        if: ${{ steps.check_folder.outputs.exists == 'true' }}
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: working

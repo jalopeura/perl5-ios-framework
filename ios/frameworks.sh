@@ -5,7 +5,7 @@ sdk=$2
 arch=$3
 src="$work/$sdk-$arch"
 if [ "$sdk" = iphoneos ]; then
-  triple="$arch-apple-ios14.0"
+  triple="$arch-apple-ios18.0"
   slice=ios-arm64
   platform=iPhoneOS
 else

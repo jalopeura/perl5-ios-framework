@@ -26,4 +26,4 @@ done
   done >checksums.txt
 )
 
-cp "$(dirname "$0")/README.md" "$out/release.md"
+#cp "$(dirname "$0")/README.md" "$out/release.md"

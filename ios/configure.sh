@@ -65,6 +65,7 @@ d_endnetent='undef'
 d_sethostent='undef'
 d_setnetent='undef'
 usensgetexecutablepath='undef'
+usemultiplicity='define'
 CONFIG
 # Config.pm looks up the first textual occurrence; keep one value per key.
 perl -0777 -i -pe 'my %seen; $_ = join "", reverse grep { !/^(\w+)=/ or !$seen{$1}++ } reverse split /(?=^\w+=)/m, $_;' config.sh

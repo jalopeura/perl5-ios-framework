@@ -5,7 +5,7 @@ on:
     inputs:
       source_url:
         description: "HTTPS URL of source ZIP"
-        required: true
+        required: false
         type: string
       debug:
         description: "Upload build files"

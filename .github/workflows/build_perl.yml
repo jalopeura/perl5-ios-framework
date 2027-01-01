@@ -77,21 +77,21 @@ jobs:
             ios_error.h
             Resources/commandDictionary.plist
 
-      - name: Prepare devel package
+      - name: Prepare module package
         if: always()
         env:
           GITHUB_INPUTS: ${{ toJSON(inputs) }}
         working-directory: .
         run: |
           set -euo pipefail
-          perl devel_pkg.pl
+          perl module_pkg.pl
 
-      - name: Upload devel files
+      - name: Upload module package
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: perl5-ios-devel
-          path: .devel/
+          name: perl5-ios-modules
+          path: .modules/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7

@@ -3,7 +3,7 @@ set -euo pipefail
 work=$1
 out=$2
 mkdir -p "$out"
-for name in perl perlA perlB perlC; do
+for name in perl perlA perlB perlC perl5_embed; do
   sim="$work/frameworks/iphonesimulator-universal/$name.framework"
   mkdir -p "$sim"
   cp "$work/frameworks/iphonesimulator-arm64/$name.framework/Info.plist" "$sim/Info.plist"

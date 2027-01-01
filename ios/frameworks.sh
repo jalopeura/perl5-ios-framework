@@ -9,7 +9,7 @@ if [ "$sdk" = iphoneos ]; then
   slice=ios-arm64
   platform=iPhoneOS
 else
-  triple="$arch-apple-ios14.0-simulator"
+  triple="$arch-apple-ios18.0-simulator"
   slice=ios-arm64_x86_64-simulator
   platform=iPhoneSimulator
 fi
@@ -26,15 +26,24 @@ for ext in $static_ext; do archives+=("lib/auto/$ext/${ext##*/}.a"); done
 actual_archives=()
 for f in "${archives[@]}"; do [[ -e "$f" ]] && actual_archives+=("$f"); done
 : <ext.libs
-for name in perl perlA perlB perlC; do
+for name in perl perlA perlB perlC perl5_embed; do
   framework="$work/frameworks/$sdk-$arch/$name.framework"
   mkdir -p "$framework"
   # Match Perl's link rule: ext.libs contains the static extensions' linker flags.
   # shellcheck disable=SC2046
-  nice -n 15 clang -dynamiclib -undefined error -fstack-protector-strong -target "$triple" -isysroot "$sdkroot" \
-    -F"$work/deps/ios_system.xcframework/$slice" -framework ios_system \
-    -Wl,-install_name,"@rpath/$name.framework/$name" \
-    -o "$framework/$name" perlmain.o "${actual_archives[@]}" libperl.a $(cat ext.libs)
+  if [ "$name" = perl5_embed ]; then
+    # no perlmain.o in the embedding framework, so we need -Wl,-all_load
+    nice -n 15 clang -dynamiclib -undefined error -fstack-protector-strong -target "$triple" -isysroot "$sdkroot" \
+      -F"$work/deps/ios_system.xcframework/$slice" -framework ios_system \
+      -Wl,-install_name,"@rpath/$name.framework/$name" \
+	  -Wl,-all_load \
+      -o "$framework/$name" "${actual_archives[@]}" libperl.a $(cat ext.libs)
+  else
+    nice -n 15 clang -dynamiclib -undefined error -fstack-protector-strong -target "$triple" -isysroot "$sdkroot" \
+      -F"$work/deps/ios_system.xcframework/$slice" -framework ios_system \
+      -Wl,-install_name,"@rpath/$name.framework/$name" \
+      -o "$framework/$name" perlmain.o "${actual_archives[@]}" libperl.a $(cat ext.libs)
+  fi
   cat >"$framework/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -49,4 +58,21 @@ for name in perl perlA perlB perlC; do
 <key>CFBundleSupportedPlatforms</key><array><string>$platform</string></array>
 </dict></plist>
 PLIST
+  # headers and modulemap for the perl5_embed framework
+  if [[ $name == "perl5_embed" ]]; then
+set -x
+    mkdir "$framework/Headers"
+    cp "$work/$sdk-$arch"/*.h "$framework/Headers"
+    cp "$work/deps"/*.h "$framework/Headers"
+    mkdir "$framework/Modules"
+set +x
+    cat >"$framework/Modules/module.modulemap" <<MMAP
+module MyLibrary {
+    header "EXTERN.h"
+    header "perl.h"
+    header "XSUB.h"
+    export *
+}
+MMAP
+  fi
 done
